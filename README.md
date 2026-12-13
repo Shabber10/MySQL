@@ -85,6 +85,13 @@ This course is structured chronologically. Each "Day" is contained within its ow
 
 ---
 
+### Phase 6: LeetCode SQL Practice (Topic-Wise)
+| Track | Topic | Problems |
+| :---: | :--- | :--- |
+| **LC** | [LeetCode SQL Practice (Topic-Wise Master Tracker)](LeetCode/README.md) | 323 Problems (Easy / Medium / Hard) ✅ |
+
+---
+
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome! If you find a typo or want to improve a code example:
 1. Fork the Project
