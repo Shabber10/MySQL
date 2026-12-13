@@ -63,7 +63,7 @@ CREATE TABLE ORDER_ITEMS (
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (order_id) REFERENCES ORDERS(order_id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE
+    FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE PAYMENTS (
@@ -166,38 +166,49 @@ BEGIN
         SET p_status = 'ERROR: Order processing failed. Transaction rolled back.';
     END;
 
-    START TRANSACTION;
-
-    -- Check product availability and price
-    SELECT price, stock_quantity INTO v_price, v_stock
-    FROM PRODUCTS
-    WHERE product_id = p_product_id;
-
-    -- Validate stock quantity
-    IF v_stock < p_quantity THEN
-        ROLLBACK;
+    -- Reject invalid quantities before touching tables
+    IF p_quantity IS NULL OR p_quantity <= 0 THEN
         SET p_order_id = NULL;
-        SET p_status = 'ERROR: Insufficient stock available.';
+        SET p_status = 'ERROR: Quantity must be greater than zero.';
     ELSE
-        -- Calculate total
-        SET v_total = v_price * p_quantity;
+        START TRANSACTION;
 
-        -- Insert master order
-        INSERT INTO ORDERS (user_id, order_status, total_amount)
-        VALUES (p_user_id, 'Completed', v_total);
+        -- Lock product row to prevent concurrent overselling
+        SELECT price, stock_quantity INTO v_price, v_stock
+        FROM PRODUCTS
+        WHERE product_id = p_product_id
+        FOR UPDATE;
 
-        SET p_order_id = LAST_INSERT_ID();
+        -- Validate product existence and stock quantity
+        IF v_price IS NULL THEN
+            ROLLBACK;
+            SET p_order_id = NULL;
+            SET p_status = 'ERROR: Product not found.';
+        ELSEIF v_stock < p_quantity THEN
+            ROLLBACK;
+            SET p_order_id = NULL;
+            SET p_status = 'ERROR: Insufficient stock available.';
+        ELSE
+            -- Calculate total
+            SET v_total = v_price * p_quantity;
 
-        -- Insert line item (triggers stock reduction)
-        INSERT INTO ORDER_ITEMS (order_id, product_id, quantity, unit_price)
-        VALUES (p_order_id, p_product_id, p_quantity, v_price);
+            -- Insert master order
+            INSERT INTO ORDERS (user_id, order_status, total_amount)
+            VALUES (p_user_id, 'Completed', v_total);
 
-        -- Insert payment
-        INSERT INTO PAYMENTS (order_id, payment_method, payment_status, amount_paid)
-        VALUES (p_order_id, 'Credit Card', 'Success', v_total);
+            SET p_order_id = LAST_INSERT_ID();
 
-        COMMIT;
-        SET p_status = 'SUCCESS: Order placed successfully.';
+            -- Insert line item (triggers stock reduction)
+            INSERT INTO ORDER_ITEMS (order_id, product_id, quantity, unit_price)
+            VALUES (p_order_id, p_product_id, p_quantity, v_price);
+
+            -- Insert payment
+            INSERT INTO PAYMENTS (order_id, payment_method, payment_status, amount_paid)
+            VALUES (p_order_id, 'Credit Card', 'Success', v_total);
+
+            COMMIT;
+            SET p_status = 'SUCCESS: Order placed successfully.';
+        END IF;
     END IF;
 END //
 

@@ -6,6 +6,7 @@
 -- ----------------------------------------------------
 -- 1. DATABASE SETUP
 -- ----------------------------------------------------
+-- ⚠️ WARNING: Destructive reset! Running this permanently deletes any existing `company_db` database and its data.
 DROP DATABASE IF EXISTS company_db;
 CREATE DATABASE company_db;
 USE company_db;

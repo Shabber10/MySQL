@@ -6,6 +6,7 @@
 -- ------------------------------------------
 -- 1. DATABASE SETUP
 -- ------------------------------------------
+-- ⚠️ WARNING: Destructive reset! Running this permanently deletes any existing `library_db` database and its data.
 DROP DATABASE IF EXISTS library_db;
 CREATE DATABASE library_db;
 USE library_db;

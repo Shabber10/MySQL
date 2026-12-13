@@ -4,7 +4,9 @@ A structured, topic-wise companion to the 14-day MySQL Masterclass. Every proble
 
 ## 📊 Progress Overview
 
-- **Total Tracked SQL Problems:** 323 (Easy: 113 | Medium: 144 | Hard: 66)
+- **Tracked SQL Problems:** 323 (Easy: 113 | Medium: 144 | Hard: 66)
+- **Starter `.sql` Solutions Included:** 35 (Core SQL 50 with local `CREATE TABLE` / `INSERT` setups)
+- **Completed & Verified on LeetCode:** `0 / 323` *(update checkboxes `[ ]` → `[x]` as you solve and verify each problem on LeetCode)*
 - **Template for New Solutions:** [`_TEMPLATE.sql`](_TEMPLATE.sql)
 
 ## 📂 Topic Folders
