@@ -1,0 +1,49 @@
+name: MySQL 8.0 SQL Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-sql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for MySQL 8.0
+        run: |
+          for i in {1..30}; do
+            if mysql -h 127.0.0.1 -uroot -proot -e "SELECT 1;" >/dev/null 2>&1; then
+              echo "MySQL 8.0 is ready."
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Validate ShopSphere Capstone (DAY 14)
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot < "DAY 14 - Capstone Project/project_schema.sql"
+
+      - name: Validate LeetCode Starter Solutions
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS leetcode_test;"
+          for f in LeetCode/*/*.sql; do
+            echo "Running $f..."
+            mysql -h 127.0.0.1 -uroot -proot leetcode_test < "$f"
+          done

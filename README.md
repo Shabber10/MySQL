@@ -4,7 +4,7 @@
 
   [![MySQL Version](https://img.shields.io/badge/mysql-8.0%2B-blue?style=flat-square&logo=mysql)](https://www.mysql.com/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-  [![Status](https://img.shields.io/badge/Status-100%25%20Completed-success.svg?style=flat-square)]()
+  [![Curriculum](https://img.shields.io/badge/14--Day%20Curriculum-Complete-success.svg?style=flat-square)]()
 </div>
 
 <br>

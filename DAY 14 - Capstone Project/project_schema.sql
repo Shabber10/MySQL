@@ -3,6 +3,9 @@
 -- Complete Production Database Schema & Verification Script
 -- =====================================================================
 
+-- ⚠️ WARNING: Destructive reset! This script drops existing ShopSphere views,
+-- procedures, triggers, and tables before recreating them. Only run this on a
+-- disposable practice database (`shopsphere_db`).
 CREATE DATABASE IF NOT EXISTS shopsphere_db;
 USE shopsphere_db;
 
